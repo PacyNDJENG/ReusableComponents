@@ -1,0 +1,170 @@
+{
+  "version": "1.0.0",
+  "locale": "en-CM",
+  "currency": {
+    "code": "XAF",
+    "display": "suffix",
+    "minFractionDigits": 0,
+    "maxFractionDigits": 2
+  },
+  "tokens": {
+    "accents": {
+      "accent-1": "var(--card-accent-1)",
+      "accent-2": "var(--card-accent-2)",
+      "accent-3": "var(--card-accent-3)"
+    },
+    "tones": {
+      "success": "var(--tone-success)",
+      "neutral": "var(--tone-neutral)",
+      "danger": "var(--tone-danger)"
+    }
+  },
+  
+
+  "cards": [
+    {
+      "id": "goal-savings",
+      "variant": "goal",
+      "title": "Goal savings",
+      "illustration": "savings-jar",
+      "balance": {
+        "labelKey": "card.balance.total",
+        "amount": { "value": 250652, "currency": "XAF" }
+      },
+      "highlight": {
+        "labelKey": "card.highlight.cashBonus",
+        "amount": { "value": 250, "currency": "XAF" },
+        "tone": "success"
+      },
+      "breakdown": {
+        "showProgress": true,
+        "items": [
+          {
+            "id": "buy-a-car",
+            "label": "Buy a car",
+            "amount": { "value": 150652, "currency": "XAF" },
+            "accent": "accent-1"
+          },
+          {
+            "id": "mothers-day",
+            "label": "Mother's day",
+            "amount": { "value": 85000, "currency": "XAF" },
+            "accent": "accent-2"
+          },
+          {
+            "id": "christmas-gifts",
+            "label": "Christmas gifts",
+            "amount": { "value": 15000, "currency": "XAF" },
+            "accent": "accent-3"
+          }
+        ]
+      },
+      "footer": {
+        "info": {
+          "type": "count",
+          "indexKey": "card.footer.goalCount",
+          "source": "breakdown.items",
+          "padTo": 2
+        },
+        "action": {
+          "labelKey": "card.action.viewDetails",
+          "href": "/savings/goals",
+          "icon": "arrow-up-right"
+        }
+      }
+    },
+    {
+      "id": "wallet",
+      "variant": "wallet",
+      "title": "Wallet",
+      "illustration": "wallet",
+      "balance": {
+        "labelKey": "card.balance.total",
+        "amount": { "value": 250652, "currency": "XAF" }
+      },
+      "highlight": null,
+      "breakdown": null,
+      "footer": {
+        "info": {
+          "type": "status",
+          "labelKey": "card.footer.status",
+          "value": "active",
+          "tone": "success"
+        },
+        "action": {
+          "labelKey": "card.action.viewDetails",
+          "href": "/wallet",
+          "icon": "arrow-up-right"
+        }
+      }
+    },
+    {
+      "id": "savings-box",
+      "variant": "savingsBox",
+      "title": "Savings box",
+      "illustration": "piggy-bank",
+      "balance": {
+        "labelKey": "card.balance.total",
+        "amount": { "value": 14500, "currency": "XAF" }
+      },
+      "highlight": {
+        "labelKey": "card.highlight.cashBonus",
+        "amount": { "value": 14, "currency": "XAF" },
+        "tone": "success"
+      },
+      "breakdown": null,
+      "footer": {
+        "info": {
+          "type": "note",
+          "indexKey": "card.footer.freeWithdrawals",
+          "count": 1,
+          "padTo": 2
+        },
+        "action": {
+          "labelKey": "card.action.viewDetails",
+          "href": "/savings/box",
+          "icon": "arrow-up-right"
+        }
+      }
+    },
+    {
+      "id": "bond-investment",
+      "variant": "invest",
+      "title": "Bond investment",
+      "illustration": "hand-coin",
+      "balance": {
+        "labelKey": "card.balance.total",
+        "amount": { "value": 2000, "currency": "XAF" }
+      },
+      "highlight": {
+        "labelKey": "card.highlight.totalInterests",
+        "amount": { "value": 0.14, "currency": "XAF" },
+        "tone": "success"
+      },
+      "breakdown": {
+        "showProgress": true,
+        "items": [
+          {
+            "id": "ota-cameroon",
+            "label": "OTA Cameroon",
+            "amount": { "value": 2000, "currency": "XAF" },
+            "accent": "accent-1"
+          }
+        ]
+      },
+      "footer": {
+        "info": {
+          "type": "count",
+          "i18nKey": "card.footer.bondCount",
+          "source": "breakdown.items",
+          "padTo": 2
+        },
+        "action": {
+          "labelKey": "card.action.viewDetails",
+          "href": "/invest/bonds",
+          "icon": "arrow-up-right"
+        }
+      }
+    }
+  ]
+}

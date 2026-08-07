@@ -13,3 +13,13 @@ body {
     color-scheme: dark;
   }
 }
+:root {
+  --card-accent-1: #4F5BE8;  
+  --card-accent-2: #F5B544;  
+  --card-accent-3: #C77DF2; 
+
+  --tone-success: #16A34A;   
+  --tone-neutral: #64748B;
+  --tone-danger:  #DC2626;
+}
+
