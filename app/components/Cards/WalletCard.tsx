@@ -13,13 +13,13 @@ export function WalletCard({ card }: WalletCardProps) {
         {card.title}
       </h3>
 
-      <div className="rounded-xl flex-1 bg-white p-9 mb-0 mr-0 dark:bg-gray-950">
+      <div className="rounded-xl flex-1 bg-white pl-0 mb-0 mr-0 dark:bg-gray-950">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">👛</span>
+          <span className="text-2xl pl-0">👛</span>
           <div>
             <p className="text-xs text-gray-500">{card.balanceLabel}</p>
             <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-              {card.balanceText}
+              {card.balanceText} 
             </p>
           </div>
         </div>

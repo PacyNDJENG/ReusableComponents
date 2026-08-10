@@ -7,8 +7,8 @@ interface GoalSavingsProps {
 
 export function GoalSavings({ card }: GoalSavingsProps) {
   return (
-    <div className="w-full rounded-2xl bg-[#F2F3F4] p-4 dark:bg-gray-900">
-      <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
+    <div className="w-full rounded-2xl bg-[#F2F3F4] p-0 dark:bg-gray-900">
+      <h3 className="mb-3 pl-3  pt-2 text-sm font-semibold text-gray-900 dark:text-white">
         {card.title}
       </h3>
 

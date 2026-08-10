@@ -7,8 +7,8 @@ interface InvestCardProps {
 
 export function InvestCard({ card }: InvestCardProps) {
   return (
-    <div className="w-full rounded-2xl bg-gray-100 border-none p-4 dark:bg-gray-900">
-      <h3 className="mb-3 text-sm font-semibold text-gray-900 bg-[#F2F3F4] dark:text-white">
+    <div className="w-full rounded-2xl bg-gray-100 border-none p-0 dark:bg-gray-900">
+      <h3 className="mb-3 pl-4 pt-2 rounded-2xl text-sm font-semibold text-gray-900 bg-[#F2F3F4] dark:text-white">
         {card.title}
       </h3>
 

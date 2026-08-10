@@ -7,8 +7,8 @@ interface SavingBoxCardProps {
 
 export function SavingBoxCard({ card }: SavingBoxCardProps) {
   return (
-    <div className="w-full flex-1 rounded-2xl p-4 bg-[#F2F3F4] dark:bg-gray-900">
-      <h3 className="mb-3 text-sm font-semibold text-gray-900 dark:text-white">
+    <div className="w-full flex-1 flex flex-col gap-1.5 pt-1.5 rounded-2xl p-0 bg-[#F2F3F4] dark:bg-gray-900">
+      <h3 className="px-2 text-sm font-semibold text-gray-900 dark:text-white">
         {card.title}
       </h3>
 
