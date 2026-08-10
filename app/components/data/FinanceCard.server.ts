@@ -1,10 +1,8 @@
 //importation du data.json et typage des données.
-
 import rawData from "./data.json";
 
 export type CurrencyCode = "XAF" | (string & {});
 
-/** Un montant n'est jamais une chaîne formatée : le formatage est une décision de rendu. */
 export interface Money {
   value: number;
   currency: CurrencyCode;
@@ -16,15 +14,13 @@ export type CardVariant = "goal" | "wallet" | "savingsBox" | "invest";
 
 
 
-
-// Blocs de la carte
- 
+// Blocs de la carte 
 export interface CardBalance {
   labelKey: string;
   amount: Money;
 }
 
-// Métrique secondaire à droite du solde (cash bonus, intérêts cumulés…).
+// Métriques secondaires à droite du solde (cash bonus, intérêts total)
 export interface CardHighlight {
   labelKey: string;
   amount: Money;
@@ -45,10 +41,12 @@ export interface CardBreakdown {
 
 /** Union discriminée : un seul composant `CardFooter` couvre les trois formes. */
 export type CardFooterInfo =
-  | { type: "count"; i18nKey: string; source: "breakdown.items"; padTo: number }
+  | { type: "count"; indexKey: string; source: "breakdown.items"; padTo: number }
   | { type: "status"; labelKey: string; value: string; tone: Tone }
-  | { type: "note"; i18nKey: string; count: number; padTo: number };
+  | { type: "note"; indexKey: string; count: number; padTo: number };
 
+
+//la partie de view detail dans le footer de chaque cards
 export interface CardAction {
   labelKey: string;
   href: string;
@@ -60,10 +58,7 @@ export interface CardFooter {
   action: CardAction;
 }
 
-/* ============================================================================
- * 3. Les 4 variantes
- * ========================================================================== */
-
+//variantes
 interface BaseCard<V extends CardVariant> {
   id: string;
   variant: V;
@@ -75,25 +70,25 @@ interface BaseCard<V extends CardVariant> {
   footer: CardFooter;
 }
 
-/** Solde + bonus + répartition multi-objectifs avec barre segmentée. */
+//Solde + bonus + répartition multi-objectifs avec barre segmentée.
 export interface GoalCardData extends BaseCard<"goal"> {
   highlight: CardHighlight;
   breakdown: CardBreakdown;
 }
 
-/** Forme minimale : solde seul, footer en badge de statut. */
+//Forme minimale : walletCard
 export interface WalletCardData extends BaseCard<"wallet"> {
   highlight: null;
   breakdown: null;
 }
 
-/** Solde + bonus, mais pas de répartition (une tirelire = une enveloppe). */
+//savingsBox: Solde + bonus + footer mais pas de répartition(une tirelire = une enveloppe). */
 export interface SavingsBoxCardData extends BaseCard<"savingsBox"> {
   highlight: CardHighlight;
   breakdown: null;
 }
 
-/** Même forme que Goal, sémantique différente (intérêts, lignes obligataires). */
+// InvestCard: Une seule barre et 1breakdown, bonus et barre
 export interface InvestCardData extends BaseCard<"invest"> {
   highlight: CardHighlight;
   breakdown: CardBreakdown;
@@ -105,7 +100,7 @@ export type FinanceCardData =
   | SavingsBoxCardData
   | InvestCardData;
 
-/** Table variante -> type, pratique pour les génériques et les tests. */
+// table de test
 export interface CardDataByVariant {
   goal: GoalCardData;
   wallet: WalletCardData;
@@ -113,10 +108,7 @@ export interface CardDataByVariant {
   invest: InvestCardData;
 }
 
-/* ============================================================================
- * 4. Enveloppe du fichier
- * ========================================================================== */
-
+//blue print du fichier
 export interface CurrencyConfig {
   code: CurrencyCode;
   display: "prefix" | "suffix";
@@ -137,15 +129,8 @@ export interface FinanceCardsFile {
   cards: FinanceCardData[];
 }
 
-/* ============================================================================
- * 5. Chargement + garde-fous
- * ========================================================================== */
 
-/**
- * `as unknown as` assumé : TypeScript infère `string` là où on veut des unions
- * littérales. La cohérence est vérifiée juste après par `validateCard`, en dev.
- * En production réelle, remplacer ce cast par un parse Zod du même schéma.
- */
+//chargements
 export const financeCardsFile = rawData as unknown as FinanceCardsFile;
 
 export const CARDS: readonly FinanceCardData[] = financeCardsFile.cards;
@@ -157,10 +142,9 @@ const CARD_INDEX: ReadonlyMap<string, FinanceCardData> = new Map(
   CARDS.map((card) => [card.id, card]),
 );
 
-/**
- * Invariant métier : la somme des lignes doit égaler le solde affiché.
- * Sinon la barre de progression ment. Vérifié en dev uniquement.
- */
+
+//Invariant métier : la somme des lignes doit égaler le solde affiché.
+//Sinon la barre de progression ment. Vérifié en dev uniquement.
 function validateCard(card: FinanceCardData): void {
   if (!card.breakdown) return;
   const sum = sumItems(card.breakdown.items);
@@ -175,10 +159,8 @@ if (process.env.NODE_ENV !== "production") {
   CARDS.forEach(validateCard);
 }
 
-/* ============================================================================
- * 6. Gardes de type
- * ========================================================================== */
 
+//Type de garde
 export const isGoalCard = (c: FinanceCardData): c is GoalCardData =>
   c.variant === "goal";
 export const isWalletCard = (c: FinanceCardData): c is WalletCardData =>
@@ -188,7 +170,7 @@ export const isSavingsBoxCard = (c: FinanceCardData): c is SavingsBoxCardData =>
 export const isInvestCard = (c: FinanceCardData): c is InvestCardData =>
   c.variant === "invest";
 
-/** Narrowing structurel : utile côté rendu, indépendamment de la variante. */
+//Narrowing structurel : utile côté rendu, indépendamment de la variante.
 export const hasBreakdown = (
   c: FinanceCardData,
 ): c is FinanceCardData & { breakdown: CardBreakdown } => c.breakdown !== null;
@@ -197,15 +179,13 @@ export const hasHighlight = (
   c: FinanceCardData,
 ): c is FinanceCardData & { highlight: CardHighlight } => c.highlight !== null;
 
-/* ============================================================================
- * 7. Sélecteurs
- * ========================================================================== */
 
+//Sélecteurs
 export function getCardById(id: string): FinanceCardData | undefined {
   return CARD_INDEX.get(id);
 }
 
-/** Variante fortement typée : `getCardByVariant("goal")` renvoie un `GoalCardData`. */
+//Variante fortement typée : getCardByVariant("goal") renvoie un GoalCardData.
 export function getCardByVariant<V extends CardVariant>(
   variant: V,
 ): CardDataByVariant[V] | undefined {
@@ -220,22 +200,17 @@ export function getCardsByVariant<V extends CardVariant>(
   return CARDS.filter((c) => c.variant === variant) as CardDataByVariant[V][];
 }
 
-/* ============================================================================
- * 8. Formatage
- * ========================================================================== */
-
 export interface FormatMoneyOptions {
   locale?: string;
   minFractionDigits?: number;
   maxFractionDigits?: number;
-  /** Masque le code devise (utile dans un tableau où l'unité est en en-tête). */
   omitCurrency?: boolean;
 }
 
-/**
- * Volontairement PAS `style: "currency"` : selon la locale, Intl rend XAF en
- * "FCFA" ou "F CFA", alors que la maquette impose "250 652 XAF". On formate le
- * nombre et on colle le code selon `currency.display`.
+/*
+  Vue que "currency" : selon la locale, Intl rend XAF en
+ "FCFA" ou "F CFA", et que la maquette impose "250 652 XAF". On formate le
+ nombre et on colle le code selon `currency.display`.
  */
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
@@ -276,15 +251,12 @@ export function formatMoney(
     : `${formatted} ${amount.currency}`;
 }
 
-/** "03" pour (3, 2). Le zero-padding vit ici, jamais dans le JSON. */
+// "03" pour (3, 2). Le zero-padding vit ici, et pas dans le JSON.
 export function formatCount(count: number, padTo = 2): string {
   return String(count).padStart(padTo, "0");
 }
 
-/* ============================================================================
- * 9. Dérivations métier
- * ========================================================================== */
-
+// derivaton du metier
 export function sumItems(items: readonly BreakdownItem[]): number {
   return items.reduce((total, item) => total + item.amount.value, 0);
 }
@@ -293,18 +265,15 @@ export interface ProgressSegment {
   id: string;
   label: string;
   accent: AccentToken;
-  /** Part du total, entre 0 et 1. */
+  //Part du total, entre 0 et 1.
   ratio: number;
-  /** Largeur CSS prête à l'emploi, ex. "60.11%". */
+  //Largeur CSS 
   width: string;
-  /** Token CSS résolu depuis `tokens.accents`. */
+  // Token CSS
   color: string;
 }
 
-/**
- * Les pourcentages ne sont pas stockés : ils se déduisent du solde.
- * Une seule source de vérité, donc pas de désynchronisation à l'ajout d'une ligne.
- */
+// pour garder le rendu des pourcentage correcte vue que ce n'est pas stocké
 export function getProgressSegments(
   card: FinanceCardData,
 ): ProgressSegment[] {
@@ -327,7 +296,7 @@ export function getProgressSegments(
   });
 }
 
-/** Nombre à injecter dans le footer, quelle que soit la forme de `info`. */
+//Nombre à injecter dans le footer, quelle que soit la forme de `info`.
 export function getFooterCount(card: FinanceCardData): number | null {
   const { info } = card.footer;
   switch (info.type) {
@@ -340,10 +309,7 @@ export function getFooterCount(card: FinanceCardData): number | null {
   }
 }
 
-/**
- * Rendu du footer prêt à consommer côté composant.
- * `t` est ta fonction i18n ; en son absence, on renvoie la clé brute.
- */
+// la clé du footer. si absent, renvoie brute
 export type Translate = (key: string, vars?: Record<string, string>) => string;
 
 export interface ResolvedFooter {
@@ -369,13 +335,13 @@ export function resolveFooter(
 
   const count = getFooterCount(card) ?? 0;
   return {
-    text: t(info.i18nKey, { count: formatCount(count, info.padTo) }),
+    text: t(info.indexKey, { count: formatCount(count, info.padTo) }),
     badge: null,
     action: resolvedAction,
   };
 }
 
-/** Vue complète, prête pour le rendu : le composant n'a plus qu'à mapper du JSX. */
+//Vue complete
 export interface ResolvedCard {
   id: string;
   variant: CardVariant;

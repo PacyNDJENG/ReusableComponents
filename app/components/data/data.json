@@ -155,7 +155,7 @@
       "footer": {
         "info": {
           "type": "count",
-          "i18nKey": "card.footer.bondCount",
+          "indexKey": "card.footer.bondCount",
           "source": "breakdown.items",
           "padTo": 2
         },
